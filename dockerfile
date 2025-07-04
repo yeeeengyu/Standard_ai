@@ -5,7 +5,7 @@ WORKDIR /app
 COPY requirements-core.txt /app/
 
 RUN pip install --upgrade pip && \
-    pip install -r requirements-core.txt
+    pip install -r requirements.txt
 
 COPY . /app
 
