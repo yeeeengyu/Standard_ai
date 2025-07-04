@@ -5,9 +5,3 @@ uvicorn
 pydantic
 requests
 python-dotenv
-langchain
-langchain_community
-langchain_openai
-faiss-cpu
-tf-keras
-keybert
