@@ -24,7 +24,8 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173",
+                   "https://standard-front-jmhs.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
