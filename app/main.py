@@ -1,23 +1,19 @@
-from app.schemas import ProductRequest
-from app.schemas import GradeRequest
-from app.schemas import InvestRequest
-from app.schemas import QueryInput
-from app.prodRecom.prodrecom_rag import build_rag_system
-from app.prodRecom.prodrecom_utils import json_parse
-from app.prodRecom.prodrecom_fewshot import get_product_prompt_template
-from app.chatbot.chatbot_prompt import chatbot_prompt
-from app.chatbot.chatbot_keyword import get_key
-from app.chatbot.chatbot_keyword import serialize_message
-from app.invRecom.invest_recommend import invest
-from app.credRate.credit_rating_prompt import getcreditGrade
-from langchain_core.output_parsers import StrOutputParser
-from fastapi.middleware.cors import CORSMiddleware
-from langchain_openai import ChatOpenAI
-from pymongo import MongoClient
-from fastapi import FastAPI
+import os
 import datetime
 import warnings
-import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pymongo import MongoClient
+from langchain_core.output_parsers import StrOutputParser
+from langchain_openai import ChatOpenAI
+from app.schemas import ProductRequest, GradeRequest, InvestRequest, QueryInput
+from app.credRate.credRate_prompt import getcreditGrade, cal_score, grade_classify
+from app.prodRecom.prodrecom_fewshot import get_product_prompt_template
+from app.prodRecom.prodrecom_rag import build_rag_system
+from app.prodRecom.prodrecom_utils import json_parse
+from app.invRecom.invest_recommend import invest
+from app.chatbot.chatbot_keyword import get_key, serialize_message
+from app.chatbot.chatbot_prompt import chatbot_prompt
 
 qa = build_rag_system()
 prompt_template = get_product_prompt_template()

@@ -1,37 +1,13 @@
 # main.py
-from fastapi import FastAPI
-import os
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
+from fastapi import FastAPI
 import json
+import os
 
 app = FastAPI()
-
-# GPT 클라이언트
 load_dotenv()
 client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
-def calculateScore(PH, DL, CHL, CAF, NCA, CUR):
-    return (
-        PH * 35 +
-        DL * 25 +
-        CHL * 15 +
-        CAF * 10 +
-        NCA * 5 +
-        CUR * 10
-    )
-
-def classifyGrade(score):
-    if score >= 801:
-        return "1등급"
-    elif score >= 651:
-        return "2등급"
-    elif score >= 501:
-        return "3등급"
-    elif score >= 351:
-        return "4등급"
-    else:
-        return "5등급"
 
 async def getcreditGrade(PH, PH_1, DL, CHL, CAF, NCA, CUR):
     prompt = f"""
