@@ -4,21 +4,23 @@ from app.schemas import InvestRequest
 from app.schemas import QueryInput
 from app.prodRecom.prodrecom_rag import build_rag_system
 from app.prodRecom.prodrecom_utils import json_parse
-from app.credRate.credit_rating_prompt import getcreditGrade
+from app.prodRecom.prodrecom_fewshot import get_product_prompt_template
 from app.chatbot.chatbot_prompt import chatbot_prompt
 from app.chatbot.chatbot_keyword import get_key
 from app.chatbot.chatbot_keyword import serialize_message
 from app.invRecom.invest_recommend import invest
-from app.prodRecom.prodrecom_fewshot import get_product_prompt_template
-from fastapi import FastAPI
-import os
-import datetime
+from app.credRate.credit_rating_prompt import getcreditGrade
 from langchain_core.output_parsers import StrOutputParser
-from pymongo import MongoClient
-from langchain_openai import ChatOpenAI
 from fastapi.middleware.cors import CORSMiddleware
+from langchain_openai import ChatOpenAI
+from pymongo import MongoClient
+from fastapi import FastAPI
+import datetime
 import warnings
+import os
 
+qa = build_rag_system()
+prompt_template = get_product_prompt_template()
 warnings.filterwarnings('ignore', category=DeprecationWarning)
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 app = FastAPI()
@@ -30,14 +32,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-
-qa = build_rag_system()
-prompt_template = get_product_prompt_template()
-
-@app.get("/")
-def root():
-    return {"Message": "This isn't Error. Rewrite your URL like 'localhost:8000/docs'", 
-            "AAA": "Swagger로 가야 뭐든하지병딱아 localhost:8000/docs"}
 
 # 금융상품 추천
 @app.post("/prodRecom", status_code=201)
@@ -69,6 +63,7 @@ collection = db["chat_log"]
 key_collection = db["keyword"]
 messages = collection.find().sort("time",1)
 
+# 불러오기
 @app.get("/chat")
 async def get_chat():
     chat_history = []
@@ -83,6 +78,8 @@ async def get_chat():
             "content": message['answer']
         })
     return chat_history
+
+# 질문하기
 @app.post("/ask")
 async def ask_tax(query: QueryInput):
     result = tax_chain.invoke({"question": query.question})
@@ -94,20 +91,15 @@ async def ask_tax(query: QueryInput):
     })
     return {"response": result}
 
+# 키워드뽑기
 @app.get("/key")
 async def get_keyword():
     try:
         messages = [serialize_message(doc) for doc in collection.find().sort("time", 1)]
-        print("📦 메시지:", messages)
-
         key = get_key(messages)
-        print("🔑 추출된 키워드:", key)
-
         key_list = [{"keyword": kw} for kw in key] if key else []
-
         if key_list:
             result = key_collection.insert_many(key_list)
-
         return key
 
 
