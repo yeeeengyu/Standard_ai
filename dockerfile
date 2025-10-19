@@ -9,9 +9,10 @@ RUN pip install --upgrade pip && \
 
 COPY . /app
 
-RUN pip install langchain
-RUN pip install langchain_openai
-RUN pip install langchain_community
+RUN pip install langchain==0.3.23
+RUN pip install langchain_openai==0.3.14
+RUN pip install langchain_community==0.3.23
+RUN pip install langchain_core==0.3.23
 RUN pip install faiss-cpu
 RUN pip install tf-keras
 RUN pip install --no-cache-dir keybert
